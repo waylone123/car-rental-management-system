@@ -1,0 +1,205 @@
+src/
+│
+│
+├── useraccount/                                         [MODULE 1: User/Admin & Account Management]
+│   │
+│   │   
+│   │
+│   ├── model/
+│   │   ├── Person.java                                  ◄── abstract class
+│   │   │       • public abstract class Person
+│   │   │       • Fields: id
+│   │   │
+│   │   ├── User.java                                    ◄── concrete class
+│   │   │       • public class User extends Person
+│   │   │       • Constructor: User(username, password, role)
+│   │   │       • Calls: super(username)
+│   │   │
+│   │   ├── Customer.java                                ◄── concrete class
+│   │   │       • public class Customer extends User
+│   │   │       • Constructor: Customer(id, name, phone, licenseNumber, licenseType)
+│   │   │       • Calls: super(id, "", "customer")
+│   │   │       • Additional fields: name, phone, licenseNumber, licenseType
+│   │   │
+│   │   └── Admin.java                                   ◄── concrete class 
+│   │           • public class Admin extends User
+│   │           • Constructor: Admin(username, password)
+│   │           • Constructor: Admin(username, password, department, position, isSuperAdmin)
+│   │           • Additional fields: employeeId, department, position, lastLogin, permissions[], loginCount, isSuperAdmin
+│   │           • Methods: hasPermission(), recordLogin(), canDeleteData(), isSystemAdmin(), toDetailedString()
+│   │
+│   ├── repository/
+│   │   └── CustomerRepository.java                      ◄── final class (static methods)
+│   │           • Manages: Customer[] array
+│   │
+│   └── service/
+│       └── AuthService.java                             ◄── final class (static methods) 
+│               • Manages: User[] array (includes Admin with extended fields)
+│               • File I/O: users.txt (stores admin department, position, isSuperAdmin)
+│               • Records login time for admin users
+│               • Methods: getAdminByUsername()
+│
+│
+├── fleetbooking/                                        [MODULE 2: Fleet & Booking Management]
+│   │
+│   │  
+│   │
+│   ├── model/
+│   │   ├── Vehicle.java                                 ◄── abstract class 
+│   │   │       • public abstract class Vehicle
+│   │   │       • Fields: carID, model, dailyRate, seatingCapacity, transmission, mileage, maintenanceStatus, stock, vehicleType
+│   │   │       • Fields: engineType, fuelType, engineCapacity, color, year, brand
+│   │   │       • Abstract Methods: getEngineSpecification(), getSpecialFeatures(), getFuelEfficiency(), hasFourWheelDrive(), getTargetAudience()
+│   │   │
+│   │   ├── EconomyCar.java                              ◄── concrete class 
+│   │   │       • public class EconomyCar extends Vehicle
+│   │   │       • Unique: Small engine (1.0L), fuel efficient (22.5 km/L), 2WD, budget-friendly
+│   │   │       • Target audience: Budget-conscious individuals, students, first-time drivers
+│   │   │
+│   │   ├── SUV.java                                     ◄── concrete class 
+│   │   │       • public class SUV extends Vehicle
+│   │   │       • Unique: Large engine (2.5L), 4WD capability, spacious interior, roof rails, towing capacity
+│   │   │       • Target audience: Families, outdoor enthusiasts
+│   │   │
+│   │   ├── LuxuryCar.java                               ◄── concrete class 
+│   │   │       • public class LuxuryCar extends Vehicle
+│   │   │       • Unique: Premium engine (4.0L V8), leather seats, premium sound, luxury features
+│   │   │       • Target audience: Premium customers, business executives, special occasions
+│   │   │
+│   │   ├── Booking.java                                 ◄── concrete class
+│   │   │       • public class Booking extends Transaction
+│   │   │       • Calls: super(String.format("B%04d", counter++), now)
+│   │   │       • Fields: bookingId, customerId, vehicleId, startDate, endDate,
+│   │   │                 dailyRate, bookedDays, baseCost, addOnCost,
+│   │   │                 insuranceCost, lateFee, totalCost, status,
+│   │   │                 checkoutDate, returnDate, addOnIds[]
+│   │   │
+│   │   └── AddOn.java                                   ◄── concrete class 
+│   │           • public class AddOn (NO subclasses - GPSAddOn, InsuranceAddOn, BabySeatAddOn DELETED)
+│   │           • Fields: addOnId, name, pricePerDay, active, category, description
+│   │           • Categories: Navigation, Insurance, Child Safety, Connectivity, Utility, Safety, General, Entertainment, Pet Friendly
+│   │
+│   └── service/
+│       ├── VehicleService.java                          ◄── final class (static methods)
+│       │       • Manages: Vehicle[] array
+│       │       • File I/O: vehicles.txt
+│       │
+│       ├── BookingService.java                          ◄── final class (static methods)
+│       │       • Manages: Booking[] array
+│       │       • File I/O: bookings.txt
+│       │
+│       └── AddOnService.java                            ◄── final class (static methods) 
+│               • Manages: AddOn[] array (all add-ons as instances, no subclasses)
+│               • File I/O: addons.txt (stores id, name, price, active, category, description)
+│               • Methods: listByCategory(), getCategoriesList(), printAddOnCategories()
+│
+│
+├── operationsbilling/                                   [MODULE 3: Operations & Billing]
+│   │
+│   │  
+│   │
+│   ├── model/
+│   │   ├── ChargeItem.java                              ◄── concrete class 
+│   │   │       • public class ChargeItem (NO subclasses - LateFee, DamagePenalty, FuelPenalty, AddOnFee, BaseRentalCharge, InsuranceCharge DELETED)
+│   │   │       • Fields: chargeId, type, description, amount, category
+│   │   │       • Static factory methods: createBaseRental(), createAddOnFee(), createInsuranceCharge(), createLateFee(), createDamagePenalty(), createFuelPenalty()
+│   │   │
+│   │   ├── CarInspection.java                           ◄── concrete class
+│   │   │       • public class CarInspection extends Transaction
+│   │   │       • Calls: super(String.format("INS%04d", counter++), now)
+│   │   │       • Fields: inspectionId, vehicleId, bookingId, inspectorUsername, fuelLevel, damageSeverity, damageDescription, maintenanceRequired, rentable, remarks, inspectedAt
+│   │   │       • Methods: evaluateRentability()
+│   │   │
+│   │   └── Invoice.java                                 ◄── concrete class
+│   │           • public class Invoice extends Transaction
+│   │           • Calls: super(String.format("INV%04d", counter++), now)
+│   │           • Uses ChargeItem factory methods to create charges
+│   │           • Fields: invoiceId, bookingId, customerId, vehicleId, baseRentalCost, addOnCost, insuranceCharge, lateReturnCharge, damagePenalty, fuelPenalty, totalAmount, inspectionId, inspectionRemarks, addOnIdsCsv, issuedAt, chargeItems[]
+│   │
+│   └── service/
+│       ├── InspectionService.java                       ◄── final class (static methods)
+│       │       • Manages: CarInspection[] array
+│       │       • File I/O: inspections.txt
+│       │
+│       └── InvoiceService.java                          ◄── final class (static methods)
+│               • Manages: Invoice[] array
+│               • File I/O: invoices.txt, invoices_data.csv
+│
+│
+├── reportinganalytics/                                  [MODULE 4: Reporting & Analytics] 
+│   │
+│   │  
+│   │
+│   ├── model/
+│   │   ├── Report.java                                  ◄── concrete class 
+│   │   │       • public class Report extends Transaction
+│   │   │       • Calls: super(String.format("R%04d", counter++), now)
+│   │   │       • Fields: reportId, reportType, reportTypeCode (1,2,3), startDate, endDate, generatedAt, bookingCount, totalRevenue, topVehicleId, topVehicleCount, topVehicleRevenue, topCustomerId, topCustomerRevenue
+│   │   │       • Template Methods: toFormattedString(), buildFormattedString(), getReportTitle(), getSpecificContent()
+│   │   │       • Overridden: equals(), hashCode(), toString()
+│   │   │
+│   │   ├── RevenueReport.java                           ◄── concrete class
+│   │   │       • public class RevenueReport extends Report
+│   │   │       • Overrides: getReportTitle(), getSpecificContent()
+│   │   │       • Uses super.toFormattedString()
+│   │   │
+│   │   ├── TopVehicleReport.java                        ◄── concrete class 
+│   │   │       • public class TopVehicleReport extends Report
+│   │   │       • Overrides: getReportTitle(), getSpecificContent()
+│   │   │       • Uses super.toFormattedString()
+│   │   │
+│   │   └── CustomerSpendingReport.java                  ◄── concrete class 
+│   │           • public class CustomerSpendingReport extends Report
+│   │           • Overrides: getReportTitle(), getSpecificContent()
+│   │           • Uses super.toFormattedString()
+│   │
+│   └── service/
+│       │
+│       └── ReportService.java                           ◄── final class (static methods) 
+│               • Manages: Report[] array
+│               • File I/O: reports.txt, reports_data.csv
+│               • Methods: generateRevenueReport(), generateVehicleReport(), generateCustomerReport(), viewAllReports(), updateReport(), deleteReport(), exportReportToCSV(), printReportStatistics()
+│               • calculateTotalRevenue() now uses Invoice data (includes damagePenalty + fuelPenalty)
+│               • getTopVehicleData() uses Invoice revenue
+│               • getTopCustomerData() uses Invoice spending
+│               • exportReportToCSV() appends to single reports_data.csv file
+│
+│
+├── common/                                              [Shared Base Classes]
+│   │
+│   └── model/
+│       └── Transaction.java                             ◄── abstract class
+│               • package common.model;
+│               • Fields: transactionId, createdAt
+│               • Extended by: Booking, CarInspection, Invoice, Report
+│
+│
+├── ui/                                                  [Presentation Layer - Shared]
+│   │
+│   ├── Main.java                                        ◄── final class (entry point) 
+│   │       • Seeds demo data with enhanced vehicles (9 vehicles: 3 Economy, 3 SUV, 3 Luxury)
+│   │       • Seeds add-ons as instances (10+ add-ons with categories and descriptions)
+│   │       • Creates bookings with various statuses
+│   │       • Generates invoices for completed bookings
+│   │
+│   ├── LoginRegisterMenu.java                           ◄── final class (static methods)
+│   │
+│   ├── AdminMenu.java                                   ◄── final class (static methods) 
+│   │       • Admin Profile menu (Option 5) with sub-options:
+│   │         - View Profile Details (shows admin info with box formatting)
+│   │         - Update Department
+│   │         - Update Position
+│   │         - View Permissions (shows all admin permissions)
+│   │       • showAdminInfo() displays admin details on login
+│   │       • viewPermissions() shows all admin permissions
+│   │       • Logout moved to Option 6
+│   │
+│   └── CustomerMenu.java                                ◄── final class (static methods)
+│
+│
+└── util/                                                [Utility Layer - Shared]
+    │
+    ├── InputUtil.java                                   ◄── final class (static methods)
+    ├── ValidationUtil.java                              ◄── final class (static methods)
+    ├── AppPaths.java                                    ◄── final class (constants)
+    └── FileUtil.java                                    ◄── final class (static methods)
